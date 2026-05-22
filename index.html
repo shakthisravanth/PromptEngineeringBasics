@@ -3,21 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prompt Engineering Practice Quiz</title>
+  <title>Prompt Engineering Homework</title>
   <style>
     :root {
-      --bg-color: #f4f7f6;
+      --bg-color: #f0fdf4; 
       --card-bg: #ffffff;
-      --text-main: #333333;
-      --text-muted: #6b7280;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --correct: #10b981;
-      --correct-bg: #d1fae5;
-      --wrong: #ef4444;
-      --wrong-bg: #fee2e2;
-      --border-color: #e5e7eb;
-      --btn-bg: #f9fafb;
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --border-color: #d1d5db;
+      --input-bg: #f9fafb;
     }
 
     * {
@@ -34,7 +30,7 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      padding: 20px;
+      padding: 30px 20px;
     }
 
     .container {
@@ -44,189 +40,170 @@
 
     .header {
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 25px;
     }
 
     .header h1 {
-      font-size: 2rem;
-      color: var(--primary);
-      margin-bottom: 8px;
+      font-size: 2.2rem;
+      color: var(--primary-hover);
+      margin-bottom: 10px;
     }
 
     .header p {
       color: var(--text-muted);
       font-size: 1.1rem;
+      line-height: 1.5;
     }
 
     .card {
       background-color: var(--card-bg);
       border-radius: 16px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-      padding: 30px;
+      padding: 35px;
+      margin-bottom: 20px;
       transition: all 0.3s ease;
     }
 
     .progress {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--primary);
+      font-weight: bold;
       margin-bottom: 15px;
       text-align: right;
     }
 
-    .question {
+    .question-label {
+      font-weight: bold;
+      color: var(--text-main);
       font-size: 1.3rem;
-      font-weight: 600;
-      margin-bottom: 25px;
-      line-height: 1.4;
-      color: var(--text-main);
+      margin-bottom: 15px;
+      display: block;
     }
 
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      margin-bottom: 25px;
-    }
-
-    .option-btn {
-      background-color: var(--btn-bg);
+    .textarea-input {
+      width: 100%;
+      background-color: var(--input-bg);
       border: 2px solid var(--border-color);
-      border-radius: 12px;
-      padding: 15px 20px;
+      border-radius: 8px;
+      padding: 15px;
       font-size: 1.05rem;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.2s ease;
       color: var(--text-main);
-      line-height: 1.4;
+      resize: vertical;
+      min-height: 120px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      margin-bottom: 15px;
     }
 
-    .option-btn:hover:not(:disabled) {
+    .textarea-input:focus {
+      outline: none;
       border-color: var(--primary);
-      background-color: #f0f5ff;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
     }
 
-    .option-btn:disabled {
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 24px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
       cursor: not-allowed;
     }
 
-    /* Option States */
-    .option-btn.selected-correct {
-      background-color: var(--correct-bg);
-      border-color: var(--correct);
-      color: #065f46;
-      font-weight: 600;
-    }
-
-    .option-btn.selected-wrong {
-      background-color: var(--wrong-bg);
-      border-color: var(--wrong);
-      color: #991b1b;
-      font-weight: 600;
-    }
-
-    .option-btn.show-correct {
-      background-color: var(--correct-bg);
-      border-color: var(--correct);
-      color: #065f46;
-      font-weight: 600;
-    }
-
-    .feedback {
+    /* Spinner */
+    .spinner {
       display: none;
-      padding: 20px;
-      border-radius: 12px;
-      margin-bottom: 20px;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Feedback Box */
+    #aiFeedbackBox {
+      display: none;
+      margin-top: 20px;
       animation: fadeIn 0.4s ease;
     }
 
-    .feedback.correct {
-      background-color: var(--correct-bg);
-      border-left: 5px solid var(--correct);
+    .feedback-point {
+      background-color: #f9fafb;
+      border-left: 4px solid var(--primary);
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 6px;
     }
 
-    .feedback.wrong {
-      background-color: var(--wrong-bg);
-      border-left: 5px solid var(--wrong);
+    .feedback-point.warning {
+      border-left-color: #f59e0b;
     }
 
-    .feedback h3 {
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .feedback-point.solution {
+      background-color: #eff6ff;
+      border-left-color: #3b82f6;
     }
 
-    .feedback.correct h3 { color: #065f46; }
-    .feedback.wrong h3 { color: #991b1b; }
-
-    .feedback p {
+    .feedback-point h4 {
+      margin-bottom: 5px;
       color: var(--text-main);
+      font-size: 1.05rem;
+    }
+    
+    .feedback-point p {
+      color: var(--text-muted);
       font-size: 0.95rem;
       line-height: 1.5;
     }
 
-    .action-btn {
-      background-color: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 10px;
-      padding: 14px 24px;
-      font-size: 1.1rem;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      transition: background-color 0.2s ease, transform 0.1s ease;
-      display: none; /* Hidden by default */
-    }
-
-    .action-btn:hover {
-      background-color: var(--primary-hover);
-    }
-    
-    .action-btn:active {
-      transform: scale(0.98);
-    }
-
-    /* Results Screen */
+    /* Final Screen */
     #resultScreen {
       display: none;
       text-align: center;
-    }
-
-    .score-circle {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background-color: #f0f5ff;
-      border: 6px solid var(--primary);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 0 auto 20px auto;
-      font-size: 2rem;
-      font-weight: bold;
-      color: var(--primary);
     }
 
     .result-msg {
       font-size: 1.2rem;
       margin-bottom: 30px;
       color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 500px) {
+      .card { padding: 20px; }
+      .header h1 { font-size: 1.8rem; }
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-5px); }
+      from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Mobile responsiveness */
-    @media (max-width: 480px) {
-      .card { padding: 20px; }
-      .header h1 { font-size: 1.6rem; }
-      .question { font-size: 1.15rem; }
-      .option-btn { font-size: 1rem; padding: 12px 15px; }
     }
   </style>
 </head>
@@ -234,228 +211,186 @@
 
   <div class="container">
     <div class="header">
-      <h1>Identify Weak Prompt & Strong Prompt</h1>
-      <p>A beginner-friendly Prompt Engineering practice activity</p>
+      <h1>Explain Prompt Engineering</h1>
+      <p>Complete the sentences below in your own words. The AI will validate your answer for each question.</p>
     </div>
 
-    <div id="quizCard" class="card">
-      <div id="progress" class="progress">Question 1 of 10</div>
+    <!-- Question Card -->
+    <div class="card" id="questionCard">
+      <div id="progress" class="progress">Question 1 of 6</div>
       
-      <div id="questionText" class="question">Loading question...</div>
-      
-      <div class="options">
-        <button id="btnA" class="option-btn" onclick="selectAnswer('A')">A. Option A</button>
-        <button id="btnB" class="option-btn" onclick="selectAnswer('B')">B. Option B</button>
-      </div>
+      <label id="questionLabel" class="question-label" for="answerInput">Prompt Engineering means:</label>
+      <textarea id="answerInput" class="textarea-input" placeholder="Type your answer here..."></textarea>
 
-      <div id="feedbackBox" class="feedback">
-        <h3 id="feedbackTitle">Correct! 🎉</h3>
-        <p><strong>Correct Answer:</strong> <span id="correctAnswerText"></span></p>
-        <p id="feedbackText" style="margin-top: 10px;"></p>
-      </div>
+      <button id="validateBtn" class="btn" onclick="validateAnswer()">
+        <span class="spinner" id="btnSpinner"></span>
+        <span id="btnText">Validate with AI</span>
+      </button>
 
-      <button id="nextBtn" class="action-btn" onclick="nextQuestion()">Next Question</button>
+      <!-- AI Feedback Results (Hidden initially) -->
+      <div id="aiFeedbackBox">
+        <div class="feedback-point" id="feedbackStatus">
+          <h4>💡 AI Assessment</h4>
+          <p id="assessmentText">Your answer looks good!</p>
+        </div>
+
+        <div class="feedback-point warning" id="feedbackImprovement" style="display:none;">
+          <h4>⚠️ Improvement Tip</h4>
+          <p id="improvementText">Try to be more specific.</p>
+        </div>
+
+        <div class="feedback-point solution">
+          <h4>✅ Expected Solution</h4>
+          <p id="solutionText">Giving clear and useful instructions to AI so that it can give better answers.</p>
+        </div>
+
+        <button id="nextBtn" class="btn" style="margin-top: 15px;" onclick="nextQuestion()">Next Question</button>
+      </div>
     </div>
 
     <!-- Final Result Screen -->
-    <div id="resultScreen" class="card">
-      <h2>Quiz Completed!</h2>
-      <div class="score-circle">
-        <span id="finalScore">0</span> / 10
-      </div>
-      <p id="resultMessage" class="result-msg">Great job practicing your prompt engineering skills!</p>
-      <button class="action-btn" style="display: block;" onclick="restartQuiz()">Restart Quiz</button>
+    <div class="card" id="resultScreen">
+      <h2>🎉 Homework Completed!</h2>
+      <p class="result-msg" style="margin-top: 20px;">You have successfully completed the Prompt Engineering homework. You now know how to explain weak vs strong prompts!</p>
+      <button class="btn" onclick="location.reload()">Start Over</button>
     </div>
+
   </div>
 
   <script>
-    const quizData = [
+    const questions = [
       {
-        question: "Which prompt is stronger?",
-        optionA: "Teach me Java.",
-        optionB: "I am a beginner learning Java for placements. Explain variables in simple English with 3 examples and 2 practice questions.",
-        correct: "B",
-        explanation: "Prompt B is stronger because it gives student level, goal, topic, language style, examples, and practice requirement."
+        prompt: "Prompt Engineering means:",
+        placeholder: "e.g., giving clear and useful instructions to AI...",
+        solution: "Prompt engineering means giving clear and useful instructions to AI so that it can give better answers.",
+        keyword: "instruction"
       },
       {
-        question: "Which prompt is weaker?",
-        optionA: "Explain DSA.",
-        optionB: "I am new to DSA. Explain arrays with one real-life example, one Java example, and one dry run.",
-        correct: "A",
-        explanation: "Prompt A is weak because it does not mention the exact topic, student level, example type, or expected format."
+        prompt: "A weak prompt gives:",
+        placeholder: "e.g., a general or confusing answer because...",
+        solution: "A weak prompt gives a general or confusing answer because it does not explain what we need properly.",
+        keyword: "confusing"
       },
       {
-        question: "Which prompt will give a better interview preparation answer?",
-        optionA: "Give interview questions.",
-        optionB: "Act as a Java interviewer. Ask me 10 beginner-level OOPs questions one by one and give feedback after each answer.",
-        correct: "B",
-        explanation: "Prompt B is stronger because it gives the role, topic, level, number of questions, and feedback instruction."
+        prompt: "A strong prompt gives:",
+        placeholder: "e.g., a better answer because it includes...",
+        solution: "A strong prompt gives a better answer because it includes the topic, student level, purpose, format, and examples.",
+        keyword: "better"
       },
       {
-        question: "Which prompt is weak for debugging?",
-        optionA: "Fix my code.",
-        optionB: "Here is my Java code. I expected output 10, but I got 0. Find the mistake, explain the reason, and suggest the smallest fix.",
-        correct: "A",
-        explanation: "Prompt A is weak because it does not give the code, error, expected output, actual output, or type of help needed."
+        prompt: "One example of a weak prompt:",
+        placeholder: "e.g., Explain Java.",
+        solution: "Explain Java.",
+        keyword: "explain"
       },
       {
-        question: "Which prompt gives clearer instruction to AI?",
-        optionA: "Make resume.",
-        optionB: "I am a fresher applying for Java developer roles. Rewrite my resume summary in simple, professional, and placement-ready language.",
-        correct: "B",
-        explanation: "Prompt B is stronger because it gives the student profile, target role, task, tone, and expected output."
+        prompt: "One example of a strong prompt:",
+        placeholder: "e.g., I am a beginner learning Java for placements...",
+        solution: "I am a beginner learning Java for placements. Explain variables in simple English with 3 examples and 2 practice questions.",
+        keyword: "beginner"
       },
       {
-        question: "Which prompt is stronger for learning Spring Boot?",
-        optionA: "Explain Spring Boot.",
-        optionB: "Explain Spring Boot to a beginner using simple English, one real-life example, and 5 important points for a fresher interview.",
-        correct: "B",
-        explanation: "Prompt B is stronger because it controls the level, language, example, and final use case."
-      },
-      {
-        question: "Which prompt is weaker?",
-        optionA: "Give project ideas.",
-        optionB: "Give 5 beginner-friendly Java Full Stack project ideas with features, technologies, difficulty level, and learning outcome.",
-        correct: "A",
-        explanation: "Prompt A is weak because it does not mention project type, student level, number of ideas, or required details."
-      },
-      {
-        question: "Which prompt will give a better explanation?",
-        optionA: "What is OOPs?",
-        optionB: "Explain OOPs in Java for a beginner. Cover class, object, inheritance, polymorphism, encapsulation, and abstraction with simple examples.",
-        correct: "B",
-        explanation: "Prompt B is stronger because it clearly mentions the subject, learner level, concepts to cover, and example requirement."
-      },
-      {
-        question: "Which prompt is weak for practice?",
-        optionA: "Give practice questions.",
-        optionB: "Give 5 beginner-level Java loop practice questions with expected output and hints, but do not give direct solutions.",
-        correct: "A",
-        explanation: "Prompt A is weak because it does not mention topic, level, number of questions, hints, or solution restriction."
-      },
-      {
-        question: "Which prompt shows better prompt engineering?",
-        optionA: "Help me study.",
-        optionB: "Create a 7-day study plan for Java basics. I can study 1 hour daily. Include topics, practice tasks, and revision questions.",
-        correct: "B",
-        explanation: "Prompt B is stronger because it gives duration, subject, available time, required structure, and expected study output."
+        prompt: "Why I should learn prompt engineering:",
+        placeholder: "e.g., it helps me use AI better for learning and coding...",
+        solution: "I should learn prompt engineering because it helps me use AI better for learning, coding, interviews, projects, and revision.",
+        keyword: "help"
       }
     ];
 
-    let currentQuestionIndex = 0;
-    let score = 0;
-    let hasAnswered = false;
+    let currentIndex = 0;
 
     // DOM Elements
-    const quizCard = document.getElementById('quizCard');
+    const questionCard = document.getElementById('questionCard');
     const resultScreen = document.getElementById('resultScreen');
     const progressText = document.getElementById('progress');
-    const questionText = document.getElementById('questionText');
-    const btnA = document.getElementById('btnA');
-    const btnB = document.getElementById('btnB');
-    const feedbackBox = document.getElementById('feedbackBox');
-    const feedbackTitle = document.getElementById('feedbackTitle');
-    const correctAnswerText = document.getElementById('correctAnswerText');
-    const feedbackText = document.getElementById('feedbackText');
+    const questionLabel = document.getElementById('questionLabel');
+    const answerInput = document.getElementById('answerInput');
+    
+    const validateBtn = document.getElementById('validateBtn');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const btnText = document.getElementById('btnText');
+    
+    const aiFeedbackBox = document.getElementById('aiFeedbackBox');
+    const assessmentText = document.getElementById('assessmentText');
+    const feedbackImprovement = document.getElementById('feedbackImprovement');
+    const improvementText = document.getElementById('improvementText');
+    const solutionText = document.getElementById('solutionText');
     const nextBtn = document.getElementById('nextBtn');
-    const finalScoreEl = document.getElementById('finalScore');
-    const resultMessage = document.getElementById('resultMessage');
 
     function loadQuestion() {
-      // Reset UI state
-      hasAnswered = false;
-      btnA.disabled = false;
-      btnB.disabled = false;
-      btnA.className = 'option-btn';
-      btnB.className = 'option-btn';
-      feedbackBox.style.display = 'none';
-      nextBtn.style.display = 'none';
+      const q = questions[currentIndex];
+      progressText.innerText = `Question ${currentIndex + 1} of ${questions.length}`;
+      questionLabel.innerText = q.prompt;
+      answerInput.placeholder = q.placeholder;
+      answerInput.value = "";
+      answerInput.disabled = false;
+      
+      // Reset Feedback UI
+      aiFeedbackBox.style.display = 'none';
+      feedbackImprovement.style.display = 'none';
+      validateBtn.style.display = 'flex';
+      validateBtn.disabled = false;
 
-      // Load data
-      const currentData = quizData[currentQuestionIndex];
-      progressText.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
-      questionText.innerText = currentData.question;
-      btnA.innerText = `A. ${currentData.optionA}`;
-      btnB.innerText = `B. ${currentData.optionB}`;
+      // Update next button text for final question
+      if (currentIndex === questions.length - 1) {
+        nextBtn.innerText = "Finish Homework";
+      } else {
+        nextBtn.innerText = "Next Question";
+      }
     }
 
-    function selectAnswer(selectedOption) {
-      if (hasAnswered) return;
-      hasAnswered = true;
-
-      const currentData = quizData[currentQuestionIndex];
-      const isCorrect = selectedOption === currentData.correct;
-      
-      // Update score
-      if (isCorrect) score++;
-
-      // Disable buttons
-      btnA.disabled = true;
-      btnB.disabled = true;
-
-      // Highlight options
-      const selectedBtn = selectedOption === 'A' ? btnA : btnB;
-      const correctBtn = currentData.correct === 'A' ? btnA : btnB;
-
-      if (isCorrect) {
-        selectedBtn.classList.add('selected-correct');
-      } else {
-        selectedBtn.classList.add('selected-wrong');
-        correctBtn.classList.add('show-correct'); // show which one was correct
+    async function validateAnswer() {
+      const answer = answerInput.value.trim();
+      if (!answer) {
+        alert("Please type an answer before validating.");
+        return;
       }
 
-      // Show Feedback
-      feedbackBox.style.display = 'block';
-      feedbackBox.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
-      
-      feedbackTitle.innerHTML = isCorrect ? 'Correct! 🎉' : 'Wrong! ❌';
-      correctAnswerText.innerText = `Option ${currentData.correct}`;
-      feedbackText.innerText = currentData.explanation;
+      // Show Loading State
+      validateBtn.disabled = true;
+      btnSpinner.style.display = 'block';
+      btnText.innerText = 'Validating with AI...';
 
-      // Show Next button
-      nextBtn.style.display = 'block';
-      
-      // Change button text if it's the last question
-      if (currentQuestionIndex === quizData.length - 1) {
-        nextBtn.innerText = 'See Results';
-      } else {
-        nextBtn.innerText = 'Next Question';
+      // Simulate API delay
+      await new Promise(r => setTimeout(r, 1200));
+
+      const q = questions[currentIndex];
+      answerInput.disabled = true; // Lock input
+      validateBtn.style.display = 'none'; // Hide validate button
+      btnSpinner.style.display = 'none';
+
+      // Smart Mock Validation Logic
+      aiFeedbackBox.style.display = 'block';
+      solutionText.innerText = q.solution;
+
+      if (answer.length < 15) {
+        assessmentText.innerText = "Your answer is a bit too short to fully explain the concept.";
+        feedbackImprovement.style.display = 'block';
+        improvementText.innerText = "Try to elaborate more. A good answer usually takes a full sentence or two to clearly convey the idea.";
+      } 
+      else if (!answer.toLowerCase().includes(q.keyword) && answer.length < 40) {
+        assessmentText.innerText = "You are on the right track, but missing some key context.";
+        feedbackImprovement.style.display = 'block';
+        improvementText.innerText = "Consider adding more specific details. Compare your answer with the Expected Solution below to see what you missed.";
+      } 
+      else {
+        assessmentText.innerText = "Excellent answer! You captured the main idea perfectly.";
+        feedbackImprovement.style.display = 'none';
       }
     }
 
     function nextQuestion() {
-      currentQuestionIndex++;
-      
-      if (currentQuestionIndex < quizData.length) {
+      currentIndex++;
+      if (currentIndex < questions.length) {
         loadQuestion();
       } else {
-        showResults();
+        // Show Final Screen
+        questionCard.style.display = 'none';
+        resultScreen.style.display = 'block';
       }
     }
 
-    function showResults() {
-      quizCard.style.display = 'none';
-      resultScreen.style.display = 'block';
-      finalScoreEl.innerText = score;
-      
-      if (score === 10) {
-        resultMessage.innerText = "Perfect! You are a Prompt Engineering expert! 🌟";
-      } else if (score >= 7) {
-        resultMessage.innerText = "Great job! You have a strong grasp of Prompt Engineering. 👏";
-      } else {
-        resultMessage.innerText = "Good effort! Keep practicing to write even stronger prompts. 💡";
-      }
-    }
-
-    function restartQuiz() {
-      currentQuestionIndex = 0;
-      score = 0;
-      resultScreen.style.display = 'none';
-      quizCard.style.display = 'block';
-      loadQuestion();
-    }
-
-    // Initialize Quiz
+    // Initialize first question
     loadQuestion();
   </script>
 </body>
